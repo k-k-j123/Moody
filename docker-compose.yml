@@ -1,0 +1,40 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: moody
+      MYSQL_USER: ${db_username}
+      MYSQL_PASSWORD: ${db_password}
+      MYSQL_ROOT_PASSWORD: ${db_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  vader:
+    build: ./vader
+    ports:
+      - "5000:5000"
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/moody?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SENTIMENT_API_URL: http://vader:5000/sentiment
+    depends_on:
+      mysql:
+        condition: service_healthy
+      vader:
+        condition: service_started
+
+volumes:
+  mysql_data:

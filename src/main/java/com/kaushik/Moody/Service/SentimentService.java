@@ -1,5 +1,6 @@
 package com.kaushik.Moody.Service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -15,7 +16,9 @@ import java.util.Map;
 @Service
 public class SentimentService {
     private final RestTemplate restTemplate = new RestTemplate();
-    private final String pythonApiUrl = "http://127.0.0.1:5000/sentiment";
+
+    @Value("${sentiment.api.url:http://127.0.0.1:5000/sentiment}")
+    private String pythonApiUrl;
 
     public Map<String, Object> analyzeSentiment(String text) {
         HttpHeaders headers = new HttpHeaders();
