@@ -27,19 +27,17 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/","/css/**","/js/**").permitAll()
-                        .anyRequest().authenticated()
-                )
+                        .requestMatchers("/", "/css/**", "/js/**").permitAll()
+                        .anyRequest().authenticated())
                 .oauth2Login(oauth -> oauth
-                        .successHandler(this::onSuccess)
-                );
+                        .successHandler(this::onSuccess));
 
         return http.build();
     }
 
-    //to store user in the database after authentication
+    // to store user in the database after authentication
     private void onSuccess(HttpServletRequest request, HttpServletResponse response,
-                           org.springframework.security.core.Authentication auth) throws IOException {
+            org.springframework.security.core.Authentication auth) throws IOException {
         OAuth2AuthenticationToken token = (OAuth2AuthenticationToken) auth;
         Map<String, Object> attributes = token.getPrincipal().getAttributes();
 

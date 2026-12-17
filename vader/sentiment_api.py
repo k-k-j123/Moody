@@ -1,18 +1,30 @@
-from flask import Flask, request, jsonify
+from fastapi import FastAPI
 from nltk.sentiment.vader import SentimentIntensityAnalyzer
+from pydantic import BaseModel
 import nltk
+import uvicorn
 
 nltk.download('vader_lexicon')
 
-app = Flask(__name__)
+app = FastAPI()
 sia = SentimentIntensityAnalyzer()
 
-@app.route('/sentiment', methods=['POST'])
-def analyze_sentiment():
-    data = request.get_json()
-    text = data.get('text', '')
-    scores = sia.polarity_scores(text)
-    return jsonify(scores)
+
+class SentimentRequest(BaseModel):
+    text:str = ''
+
+
+class SentimentResponse(BaseModel):
+    neg: float
+    neu: float
+    pos: float
+    compound: float
+
+
+@app.post('/sentiment', response_model=SentimentResponse)
+def analyze_sentiment(request: SentimentRequest):
+    return sia.polarity_scores(request.text or '')
+
 
 if __name__ == '__main__':
-    app.run(port=5000)
+    uvicorn.run(app, host='127.0.0.1', port=5000)
